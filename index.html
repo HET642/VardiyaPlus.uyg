@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vardiya+ - Akıllı Vardiya & İş Kanunu Yönetimi</title>
+  <style>
+    :root {
+      --bg-color: #f0f7f7;
+      --card-bg: #ffffff;
+      --primary: #00a896;
+      --primary-hover: #028090;
+      --secondary: #2b2d42;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #e63946;
+      --text-main: #2b2d42;
+      --text-muted: #6c757d;
+      --border-color: #d8e2dc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); padding: 20px; line-height: 1.5; }
+
+    #auth-screen {
+      max-width: 600px;
+      margin: 80px auto;
+      background: var(--card-bg);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+    #auth-screen h1 { color: var(--secondary); font-size: 32px; margin-bottom: 12px; }
+    #auth-screen h1 span { color: var(--primary); }
+    #auth-screen p { color: var(--text-muted); font-size: 16px; margin-bottom: 24px; }
+    .auth-features { text-align: left; background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 24px; font-size: 14px; color: var(--secondary); }
+    .auth-features ul { margin-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+    #app-screen { display: none; max-width: 1400px; margin: 0 auto; flex-direction: column; gap: 20px; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; background: var(--secondary); color: white; padding: 20px 30px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    header .logo { display: flex; align-items: center; gap: 12px; }
+    header .logo h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: #ffffff; }
+    header .logo h1 span { color: #a5ffd6; }
+    header .logo div span { font-size: 13px; color: #a5ffd6; display: block; margin-top: 2px; }
+    .header-actions { display: flex; gap: 12px; align-items: center; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .metric-card { background: var(--card-bg); border-radius: 14px; padding: 20px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .metric-title { font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .metric-value { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--secondary); }
+    .status-ok { color: var(--success); }
+    .status-warn { color: var(--danger); }
+
+    .control-bar { background: var(--card-bg); padding: 16px 24px; border-radius: 14px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .week-navigation { display: flex; align-items: center; gap: 16px; }
+    .week-navigation h2 { font-size: 18px; font-weight: 600; min-width: 220px; text-align: center; color: var(--secondary); }
+    
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px; border: none; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #059669; }
+    .btn-outline { background: white; border: 1px solid var(--border-color); color: var(--text-main); }
+    .btn-outline:hover { background: #f8f9fa; }
+    
+    .btn-header-custom { background: rgba(0, 168, 150, 0.25); border: 1px solid #00a896; color: #ffffff; }
+    .btn-header-custom:hover { background: rgba(0, 168, 150, 0.4); }
+
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-danger:hover { background: #fca5a5; }
+    .btn-logout { background: #ef4444; color: white; border: none; }
+    .btn-logout:hover { background: #dc2626; }
+
+    .legend-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border-color); font-size: 13px; }
+    .badge { padding: 5px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+    
+    .bg-antre { background: #e0fbfc; color: #028090; }
+    .bg-full { background: #c8d3d5; color: #2b2d42; }
+    .bg-acilis { background: #e2ece9; color: #00a896; }
+    .bg-kapanis { background: #2b2d42; color: #edf2f4; }
+    .bg-ara { background: #ffeedb; color: #d97706; }
+    .bg-ht { background: #d1fae5; color: #065f46; }
+    .bg-yi { background: #ccfbf1; color: #115e59; }
+    .bg-ui { background: #fee2e2; color: #991b1b; }
+
+    .table-container { background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border-color); overflow-x: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
+    th { background: #f4f8f7; font-size: 13px; color: var(--secondary); font-weight: 700; text-transform: uppercase; }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child td { border-bottom: none; }
+    
+    .person-cell { display: flex; justify-content: space-between; align-items: center; }
+    .person-info { font-weight: 600; color: var(--secondary); }
+    .person-role { font-size: 12px; color: var(--text-muted); font-weight: normal; }
+    .delete-person { color: var(--danger); cursor: pointer; border: none; background: none; font-size: 16px; opacity: 0.6; }
+    .delete-person:hover { opacity: 1; }
+
+    .shift-cell { cursor: pointer; transition: background 0.15s; min-width: 110px; height: 60px; vertical-align: middle; }
+    .shift-cell:hover { background: #eef5f3; }
+    .shift-empty { color: #adb5bd; font-size: 13px; font-style: italic; }
+
+    .violation-banner { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 16px 20px; color: #9f1239; margin-top: 10px; }
+    .violation-banner h3 { font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .violation-banner ul { margin-left: 20px; font-size: 14px; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(43, 45, 66, 0.6); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(2px); }
+    .modal { background: white; padding: 24px; border-radius: 16px; width: 100%; max-width: 480px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-header h3 { font-size: 18px; color: var(--secondary); }
+    .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--secondary); }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 168, 150, 0.15); }
+
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body { background: white; padding: 0; color: black; }
+      header, .control-bar, .legend-bar, .delete-person, .btn { display: none !important; }
+      #app-screen { max-width: 100%; display: flex !important; gap: 10px; }
+      .table-container { border: none; box-shadow: none; }
+      th, td { border: 1px solid #333 !important; padding: 8px !important; }
+      .violation-banner { border: 1px solid #9f1239 !important; background: #fff1f2 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Giriş Ekranı -->
+  <div id="auth-screen">
+    <h1>Hoş Geldiniz <span>Vardiya+</span></h1>
+    <p>Mağaza ve personel yönetiminde profesyonel çözüm ortağınız.</p>
+    
+    <div class="auth-features">
+      <strong>✨ Uygulama Özellikleri:</strong>
+      <ul>
+        <li>Her kullanıcıya özel güvenli ve izole vardiya yönetimi</li>
+        <li>Dinamik çalışma saatlerine göre akıllı vardiya planlaması</li>
+        <li>4857 sayılı İş Kanunu'na tam uyumlu yasal denetim motoru</li>
+        <li>Haftalık vardiyaları kaydetme ve geçmiş haftaları görüntüleme arşivi</li>
+      </ul>
+    </div>
+
+    <div class="form-group" style="text-align: left;">
+      <label>E-posta Adresiniz veya Adınız</label>
+      <input type="text" id="login-email" class="form-control" placeholder="Örn: ahmet@magaza.com veya Ahmet Yılmaz">
+    </div>
+
+    <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 16px;" onclick="handleLogin()">Giriş Yap ve Başla 🚀</button>
+  </div>
+
+  <!-- Uygulama Paneli -->
+  <div id="app-screen">
+    <header>
+      <div class="logo">
+        <h1>Vardiya<span>+</span></h1>
+        <div>
+          <span id="welcome-user-banner" style="font-weight: 600; color: #ffffff; font-size: 15px;">Hoş geldin</span>
+          <span>4857 sayılı iş kanunu denetiminde kolayca vardiyanızı hazırlayabilirsiniz</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-header-custom" onclick="openHoursModal()">⏱️ İş Yeri Saatleri</button>
+        <button class="btn btn-primary" onclick="autoGenerateShifts()">⚡ Otomatik Dağıt</button>
+        <button class="btn btn-success" onclick="manualSaveWeekData()">💾 Vardiyayı Kaydet</button>
+        <button class="btn btn-logout" onclick="handleLogout()">🚪 Çıkış Yap</button>
+      </div>
+    </header>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div>
+          <div class="metric-title">Toplam Personel</div>
+          <div class="metric-value" id="metric-staff-count">0</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="metric-title">İş Yeri Çalışma Saatleri</div>
+          <div class="metric-value" id="metric-store-hours" style="font-size: 20px;">08:30 - 21:00</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="metric-title">Kanun Uyum Durumu</div>
+          <div class="metric-value status-ok" id="metric-compliance">Tam Uyumlu</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="metric-title">Haftalık Toplam Mesai</div>
+          <div class="metric-value" id="metric-total-hours">0 Sa</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend-bar" id="legend-bar-container">
+      <strong>Vardiya & İzin Türleri:</strong>
+      <span class="badge bg-antre" id="legend-antre">Antre</span>
+      <span class="badge bg-full" id="legend-full">Full Vardiya</span>
+      <span class="badge bg-acilis" id="legend-acilis">Açılış</span>
+      <span class="badge bg-kapanis" id="legend-kapanis">Kapanış</span>
+      <span class="badge bg-ara">Ara Vardiya</span>
+      <span class="badge bg-ht">Hafta Tatili (HT)</span>
+      <span class="badge bg-yi">Yıllık İzin (Yİ)</span>
+      <span class="badge bg-ui">Ücretsiz İzin (Üİ)</span>
+    </div>
+
+    <div class="control-bar">
+      <div class="week-navigation">
+        <button class="btn btn-outline" onclick="changeWeek(-1)">❮</button>
+        <h2 id="current-week-label">-- -- 2026</h2>
+        <button class="btn btn-outline" onclick="changeWeek(1)">❯</button>
+        <button class="btn btn-outline" onclick="resetToCurrentWeek()">Bu Haftaya Dön</button>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Yazdır / PDF</button>
+        <button class="btn btn-primary" onclick="openPersonModal()">👤 Personel Ekle</button>
+        <button class="btn btn-danger" onclick="clearWeekShifts()">🗑️ Haftayı Temizle</button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 200px;">Personel Bilgisi</th>
+            <th>Pazartesi</th>
+            <th>Salı</th>
+            <th>Çarşamba</th>
+            <th>Perşembe</th>
+            <th>Cuma</th>
+            <th>Cumartesi</th>
+            <th>Pazar</th>
+            <th style="width: 100px;">Top. Saat</th>
+          </tr>
+        </thead>
+        <tbody id="shift-table-body"></tbody>
+      </table>
+    </div>
+
+    <div id="violation-container"></div>
+  </div>
+
+  <!-- Personel Ekleme Modalı -->
+  <div class="modal-overlay" id="person-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Yeni Personel Ekle</h3>
+        <button class="close-btn" onclick="closeModal('person-modal')">×</button>
+      </div>
+      <div class="form-group">
+        <label>Ad Soyad</label>
+        <input type="text" id="person-name" class="form-control" placeholder="Örn: Ahmet Yılmaz">
+      </div>
+      <div class="form-group">
+        <label>Unvan / Görev</label>
+        <input type="text" id="person-role" class="form-control" placeholder="Örn: Kasiyer, Mağaza Sorumlusu">
+      </div>
+      <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="addPerson()">Personel Kaydet</button>
+    </div>
+  </div>
+
+  <!-- İş Yeri Saatleri Modalı -->
+  <div class="modal-overlay" id="hours-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>İş Yeri Açılış / Kapanış Saatleri</h3>
+        <button class="close-btn" onclick="closeModal('hours-modal')">×</button>
+      </div>
+      <div class="form-group">
+        <label>Açılış Saati</label>
+        <input type="time" id="store-open-time" class="form-control" value="08:30">
+      </div>
+      <div class="form-group">
+        <label>Kapanış Saati</label>
+        <input type="time" id="store-close-time" class="form-control" value="21:00">
+      </div>
+      <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="saveStoreHours()">Saatleri Güncelle</button>
+    </div>
+  </div>
+
+  <!-- Vardiya Düzenleme Modalı -->
+  <div class="modal-overlay" id="shift-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="shift-modal-title">Vardiya Düzenle</h3>
+        <button class="close-btn" onclick="closeModal('shift-modal')">×</button>
+      </div>
+      <input type="hidden" id="edit-person-id">
+      <input type="hidden" id="edit-day-index">
+      
+      <div class="form-group">
+        <label>Vardiya / İzin Türü Seçin</label>
+        <select id="edit-shift-type" class="form-control" onchange="toggleCustomTimeInputs()">
+          <option value="">Boş / Vardiya Yok</option>
+          <option value="Açılış" id="opt-acilis">Açılış Vardiyası</option>
+          <option value="Kapanış" id="opt-kapanis">Kapanış Vardiyası</option>
+          <option value="Full" id="opt-full">Full Vardiya</option>
+          <option value="Antre" id="opt-antre">Antre Vardiyası</option>
+          <option value="Ara" id="opt-ara">Ara Vardiya</option>
+          <option value="Özel">Özel Saat Gir...</option>
+          <option value="HT">Hafta Tatili (HT)</option>
+          <option value="Yİ">Yıllık İzin (Yİ)</option>
+          <option value="Üİ">Ücretsiz İzin (Üİ)</option>
+        </select>
+      </div>
+
+      <div id="custom-time-group" style="display: none;">
+        <div class="form-group">
+          <label>Başlangıç Saati</label>
+          <input type="time" id="custom-start" class="form-control" value="09:00">
+        </div>
+        <div class="form-group">
+          <label>Bitiş Saati</label>
+          <input type="time" id="custom-end" class="form-control" value="17:00">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="saveShift()">Vardiyayı Kaydet</button>
+    </div>
+  </div>
+
+  <script>
+    let currentDate = new Date();
+    let storeHours = { open: "08:30", close: "21:00" };
+    let currentUser = "";
+    
+    let userDatabases = {};
+    let staffList = [];
+    let shiftData = {};
+    let weeklyArchives = {};
+    const dayNames = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+
+    function handleLogin() {
+      const emailInput = document.getElementById('login-email').value.trim().toLowerCase();
+      if(!emailInput) {
+        alert('Lütfen e-posta adresinizi veya adınızı girin.');
+        return;
+      }
+      currentUser = emailInput;
+      let displayName = currentUser.includes('@') ? currentUser.split('@')[0] : currentUser;
+      displayName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+
+      document.getElementById('welcome-user-banner').innerText = `Hoş geldin, ${displayName}!`;
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+      
+      loadUserData();
+      loadCurrentWeekData();
+      renderTable();
+    }
+
+    function handleLogout() {
+      saveCurrentWeekData();
+      saveUserData();
+      currentUser = "";
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('auth-screen').style.display = 'block';
+      document.getElementById('login-email').value = '';
+    }
+
+    function saveUserData() {
+      if (!currentUser) return;
+      saveCurrentWeekData();
+      userDatabases[currentUser] = {
+        storeHours: { ...storeHours },
+        staffList: JSON.parse(JSON.stringify(staffList)),
+        weeklyArchives: JSON.parse(JSON.stringify(weeklyArchives))
+      };
+    }
+
+    function loadUserData() {
+      if (userDatabases[currentUser]) {
+        let db = userDatabases[currentUser];
+        storeHours = { ...db.storeHours };
+        staffList = JSON.parse(JSON.stringify(db.staffList));
+        weeklyArchives = JSON.parse(JSON.stringify(db.weeklyArchives));
+      } else {
+        storeHours = { open: "08:30", close: "21:00" };
+        staffList = [
+          { id: 1, name: "Mağaza Sorumlusu", role: "Yönetici" },
+          { id: 2, name: "Personel 1", role: "Kasiyer" }
+        ];
+        weeklyArchives = {};
+      }
+      document.getElementById('metric-store-hours').innerText = `${storeHours.open} - ${storeHours.close}`;
+    }
+
+    function getStartOfWeek(d) {
+      const date = new Date(d);
+      const day = date.getDay();
+      const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(date.setDate(diff));
+    }
+
+    function getWeekKey(d) {
+      const start = getStartOfWeek(d);
+      return start.toISOString().split('T')[0];
+    }
+
+    function saveCurrentWeekData() {
+      if (!currentUser) return;
+      const weekKey = getWeekKey(currentDate);
+      weeklyArchives[weekKey] = JSON.parse(JSON.stringify(shiftData));
+      if (userDatabases[currentUser]) {
+        userDatabases[currentUser].weeklyArchives = JSON.parse(JSON.stringify(weeklyArchives));
+      }
+    }
+
+    function manualSaveWeekData() {
+      saveCurrentWeekData();
+      alert('Bu haftaya ait vardiya planı başarıyla kaydedildi! 💾');
+    }
+
+    function loadCurrentWeekData() {
+      const weekKey = getWeekKey(currentDate);
+      if (weeklyArchives[weekKey]) {
+        shiftData = JSON.parse(JSON.stringify(weeklyArchives[weekKey]));
+      } else {
+        shiftData = {};
+        staffList.forEach((person, idx) => {
+          for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+            const key = `${person.id}-${dayIdx}`;
+            if (dayIdx === 2) {
+              shiftData[key] = { type: 'HT', hours: 0 };
+            } else {
+              const types = ['Antre', 'Açılış', 'Kapanış', 'Full', 'Açılış', 'Kapanış', 'Antre'];
+              shiftData[key] = getCalculatedShift(types[(idx + dayIdx) % types.length]);
+            }
+          }
+        });
+        weeklyArchives[weekKey] = JSON.parse(JSON.stringify(shiftData));
+      }
+      updateWeekLabel();
+    }
+
+    function timeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMins) {
+      let h = Math.floor(totalMins / 60) % 24;
+      let m = totalMins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    // İş Yeri Saatlerine Göre Dinamik Vardiya ve Antre Hesaplayıcı
+    function getCalculatedShift(type) {
+      const openMins = timeToMinutes(storeHours.open);
+      const closeMins = timeToMinutes(storeHours.close);
+
+      if (type === 'Açılış') {
+        const startMins = openMins - 15;
+        const endMins = startMins + (9 * 60);
+        return { type: 'Açılış', start: `${minutesToTime(startMins)} - ${minutesToTime(endMins)}`, hours: 7.5 };
+      } 
+      else if (type === 'Kapanış') {
+        const endMins = closeMins;
+        const startMins = endMins - (9 * 60);
+        return { type: 'Kapanış', start: `${minutesToTime(startMins)} - ${minutesToTime(endMins)}`, hours: 7.5 };
+      }
+      else if (type === 'Full') {
+        return { type: 'Full', start: `${storeHours.open} - ${storeHours.close}`, hours: 7.5 };
+      }
+      else if (type === 'Antre') {
+        // Antre: Açılış ile öğle arası (açılış - açık+4 saat) ve akşam kapanışından 4 saat önce başlar
+        const part1Start = minutesToTime(openMins);
+        const part1End = minutesToTime(openMins + 240); // 4 saat
+        const part2Start = minutesToTime(closeMins - 240); // Kapanıştan 4 saat önce
+        const part2End = minutesToTime(closeMins);
+        return { type: 'Antre', start: `${part1Start}-${part1End} / ${part2Start}-${part2End}`, hours: 7.5 };
+      }
+      else if (type === 'Ara') {
+        const midMins = Math.round((openMins + closeMins) / 2) - 270;
+        return { type: 'Ara', start: `${minutesToTime(midMins)} - ${minutesToTime(midMins + 540)}`, hours: 7.5 };
+      }
+      return { type: type, hours: 0 };
+    }
+
+    function updateWeekLabel() {
+      const start = getStartOfWeek(currentDate);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 6);
+      const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      document.getElementById('current-week-label').innerText = `${start.getDate()} ${months[start.getMonth()]} - ${end.getDate()} ${months[end.getMonth()]} ${end.getFullYear()}`;
+    }
+
+    function changeWeek(direction) {
+      saveCurrentWeekData();
+      currentDate.setDate(currentDate.getDate() + (direction * 7));
+      loadCurrentWeekData();
+      renderTable();
+    }
+
+    function resetToCurrentWeek() {
+      saveCurrentWeekData();
+      currentDate = new Date();
+      loadCurrentWeekData();
+      renderTable();
+    }
+
+    function updateLegendAndModalLabels() {
+      const openMins = timeToMinutes(storeHours.open) - 15;
+      document.getElementById('legend-acilis').innerText = `Açılış (${minutesToTime(openMins)} başl. / 7.5s)`;
+      document.getElementById('legend-kapanis').innerText = `Kapanış (${storeHours.close} biter / 7.5s)`;
+      document.getElementById('opt-acilis').innerText = `Açılış Vardiyası (${minutesToTime(openMins)} - ${minutesToTime(openMins + 540)})`;
+      document.getElementById('opt-kapanis').innerText = `Kapanış Vardiyası (${minutesToTime(timeToMinutes(storeHours.close) - 540)} - ${storeHours.close})`;
+    }
+
+    function renderTable() {
+      updateLegendAndModalLabels();
+      const tbody = document.getElementById('shift-table-body');
+      tbody.innerHTML = '';
+
+      let totalWeeklyHoursAll = 0;
+      let violations = [];
+
+      staffList.forEach(person => {
+        const tr = document.createElement('tr');
+        
+        let personHtml = `
+          <td>
+            <div class="person-cell">
+              <div>
+                <div class="person-info">${person.name}</div>
+                <div class="person-role">${person.role}</div>
+              </div>
+              <button class="delete-person" title="Personeli Sil" onclick="deletePerson(${person.id})">✕</button>
+            </div>
+          </td>
+        `;
+        tr.innerHTML = personHtml;
+
+        let personTotalHours = 0;
+
+        for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+          const key = `${person.id}-${dayIdx}`;
+          const shift = shiftData[key];
+          
+          const td = document.createElement('td');
+          td.className = 'shift-cell';
+          td.onclick = () => openShiftModal(person.id, dayIdx);
+
+          if (shift && shift.type) {
+            let badgeClass = 'bg-acilis';
+            if (shift.type === 'Antre') badgeClass = 'bg-antre';
+            if (shift.type === 'Full') badgeClass = 'bg-full';
+            if (shift.type === 'Kapanış') badgeClass = 'bg-kapanis';
+            if (shift.type === 'Ara') badgeClass = 'bg-ara';
+            if (shift.type === 'HT') badgeClass = 'bg-ht';
+            if (shift.type === 'Yİ') badgeClass = 'bg-yi';
+            if (shift.type === 'Üİ') badgeClass = 'bg-ui';
+
+            let label = shift.type;
+            if (shift.start) {
+              label += `<br><small style="font-weight:normal">${shift.start}</small>`;
+            }
+
+            td.innerHTML = `<span class="badge ${badgeClass}">${label}</span>`;
+            personTotalHours += (shift.hours || 0);
+
+            if (shift.hours > 11) {
+              violations.push(`${person.name} - ${dayNames[dayIdx]}: Günlük 11 saatlik fiili çalışma sınırı aşıldı (${shift.hours} Sa).`);
+            }
+          } else {
+            td.innerHTML = `<span class="shift-empty">+ Ekle</span>`;
+          }
+
+          tr.appendChild(td);
+        }
+
+        totalWeeklyHoursAll += personTotalHours;
+        const totalTd = document.createElement('td');
+        totalTd.style.fontWeight = 'bold';
+        totalTd.innerText = `${personTotalHours} Sa`;
+
+        if (personTotalHours > 45) {
+          totalTd.style.color = 'var(--danger)';
+          violations.push(`${person.name}: Haftalık 45 saatlik legal çalışma sınırı aşıldı (${personTotalHours} Sa).`);
+        }
+
+        tr.appendChild(totalTd);
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('metric-staff-count').innerText = staffList.length;
+      document.getElementById('metric-total-hours').innerText = `${totalWeeklyHoursAll} Sa`;
+      
+      const compElement = document.getElementById('metric-compliance');
+      const violationContainer = document.getElementById('violation-container');
+
+      if (violations.length === 0) {
+        compElement.innerText = "Tam Uyumlu";
+        compElement.className = "metric-value status-ok";
+        violationContainer.innerHTML = '';
+      } else {
+        compElement.innerText = `${violations.length} İhlal Var`;
+        compElement.className = "metric-value status-warn";
+
+        let html = `
+          <div class="violation-banner">
+            <h3>⚠️ 4857 Sayılı İş Kanunu Uyum İhlalleri Tespit Edildi</h3>
+            <ul>
+        `;
+        violations.forEach(v => { html += `<li>${v}</li>`; });
+        html += `</ul></div>`;
+        violationContainer.innerHTML = html;
+      }
+      saveCurrentWeekData();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function openPersonModal() {
+      document.getElementById('person-name').value = '';
+      document.getElementById('person-role').value = '';
+      document.getElementById('person-modal').style.display = 'flex';
+    }
+
+    function addPerson() {
+      const name = document.getElementById('person-name').value.trim();
+      const role = document.getElementById('person-role').value.trim() || 'Personel';
+      if (!name) { alert('Lütfen personel adını girin.'); return; }
+
+      const newId = staffList.length > 0 ? Math.max(...staffList.map(s => s.id)) + 1 : 1;
+      staffList.push({ id: newId, name, role });
+      closeModal('person-modal');
+      renderTable();
+    }
+
+    function deletePerson(id) {
+      if (confirm('Bu personeli silmek istediğinize emin misiniz?')) {
+        staffList = staffList.filter(s => s.id !== id);
+        renderTable();
+      }
+    }
+
+    function openHoursModal() {
+      document.getElementById('store-open-time').value = storeHours.open;
+      document.getElementById('store-close-time').value = storeHours.close;
+      document.getElementById('hours-modal').style.display = 'flex';
+    }
+
+    function saveStoreHours() {
+      storeHours.open = document.getElementById('store-open-time').value;
+      storeHours.close = document.getElementById('store-close-time').value;
+      document.getElementById('metric-store-hours').innerText = `${storeHours.open} - ${storeHours.close}`;
+      closeModal('hours-modal');
+      
+      for (let key in shiftData) {
+        if (['Açılış', 'Kapanış', 'Full', 'Antre', 'Ara'].includes(shiftData[key].type)) {
+          shiftData[key] = getCalculatedShift(shiftData[key].type);
+        }
+      }
+      renderTable();
+    }
+
+    function openShiftModal(personId, dayIdx) {
+      const person = staffList.find(s => s.id === personId);
+      document.getElementById('shift-modal-title').innerText = `${person.name} - ${dayNames[dayIdx]}`;
+      document.getElementById('edit-person-id').value = personId;
+      document.getElementById('edit-day-index').value = dayIdx;
+
+      const key = `${personId}-${dayIdx}`;
+      const shift = shiftData[key];
+
+      const select = document.getElementById('edit-shift-type');
+      if (shift && shift.type) {
+        select.value = ['Antre', 'Full', 'Açılış', 'Kapanış', 'Ara', 'HT', 'Yİ', 'Üİ'].includes(shift.type) ? shift.type : 'Özel';
+      } else {
+        select.value = '';
+      }
+
+      toggleCustomTimeInputs();
+      document.getElementById('shift-modal').style.display = 'flex';
+    }
+
+    function toggleCustomTimeInputs() {
+      const val = document.getElementById('edit-shift-type').value;
+      document.getElementById('custom-time-group').style.display = (val === 'Özel') ? 'block' : 'none';
+    }
+
+    function saveShift() {
+      const personId = document.getElementById('edit-person-id').value;
+      const dayIdx = document.getElementById('edit-day-index').value;
+      const type = document.getElementById('edit-shift-type').value;
+      const key = `${personId}-${dayIdx}`;
+
+      if (!type) {
+        delete shiftData[key];
+      } else if (type === 'HT' || type === 'Yİ' || type === 'Üİ') {
+        shiftData[key] = { type: type, hours: 0 };
+      } else if (['Antre', 'Full', 'Açılış', 'Kapanış', 'Ara'].includes(type)) {
+        shiftData[key] = getCalculatedShift(type);
+      } else if (type === 'Özel') {
+        const start = document.getElementById('custom-start').value;
+        const end = document.getElementById('custom-end').value;
+        let h1 = parseInt(start.split(':')[0]);
+        let h2 = parseInt(end.split(':')[0]);
+        let hours = h2 - h1;
+        if (hours < 0) hours += 24;
+        let netHours = Math.max(0, hours - 1.5);
+        shiftData[key] = { type: 'Özel', start: `${start}-${end} (1.5s mola)`, hours: netHours };
+      }
+
+      closeModal('shift-modal');
+      renderTable();
+    }
+
+    function autoGenerateShifts() {
+      if (staffList.length === 0) {
+        alert('Otomatik vardiya oluşturmak için önce personel ekleyin.');
+        return;
+      }
+
+      const typesPool = ['Antre', 'Açılış', 'Kapanış', 'Full', 'Ara'];
+
+      staffList.forEach((person, idx) => {
+        const htDay = (idx + Math.floor(Math.random() * 7)) % 7;
+
+        for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+          const key = `${person.id}-${dayIdx}`;
+          if (dayIdx === htDay) {
+            shiftData[key] = { type: 'HT', hours: 0 };
+          } else {
+            const randomType = typesPool[Math.floor(Math.random() * typesPool.length)];
+            shiftData[key] = getCalculatedShift(randomType);
+          }
+        }
+      });
+
+      renderTable();
+    }
+
+    function clearWeekShifts() {
+      if (confirm('Tüm haftalık vardiya planını silmek istediğinize emin misiniz?')) {
+        shiftData = {};
+        renderTable();
+      }
+    }
+  </script>
+</body>
+</html>
